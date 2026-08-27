@@ -1,0 +1,77 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+:root {
+  --app-bg: #ffffff;
+  --panel-bg: #ffffff;
+  --panel-secondary-bg: #fafafa;
+  --border-color: #f0f0f0;
+  --border-strong: #e5e5e5;
+  --card-bg: #ffffff;
+  --card-header-bg: #fafafa;
+  --active-bg: #e6f4ff;
+  --active-border: #91caff;
+  --preview-bg: #e8e8ec;
+  --editor-text: rgba(0, 0, 0, 0.88);
+}
+
+:root[data-theme='dark'] {
+  --app-bg: #141414;
+  --panel-bg: #1f1f1f;
+  --panel-secondary-bg: #141414;
+  --border-color: #303030;
+  --border-strong: #424242;
+  --card-bg: #1f1f1f;
+  --card-header-bg: #262626;
+  --active-bg: #111a2c;
+  --active-border: #1668dc;
+  --preview-bg: #111111;
+  --editor-text: rgba(255, 255, 255, 0.88);
+}
+
+body {
+  font-family: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'PingFang SC',
+    'Microsoft YaHei', sans-serif;
+  background: var(--app-bg);
+  color: var(--editor-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.panel-sections,
+.panel-editor,
+.panel-preview {
+  height: 100%;
+}
+
+.resize-separator {
+  width: 6px;
+  flex: 0 0 6px;
+  background: var(--border-color);
+  transition: background 0.15s;
+  position: relative;
+}
+
+.resize-separator[data-separator='active'],
+.resize-separator[data-separator='focus'],
+.resize-separator:hover {
+  background: #1677ff;
+}
+
+.resize-separator::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -3px;
+  right: -3px;
+}
