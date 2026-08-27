@@ -12,13 +12,20 @@ import { useI18n } from '../../i18n';
 import { parseImportedResume } from '../../utils/import';
 import { getTemplate } from '../Preview/templates/registry';
 
-export function DraftsModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function DraftsModal({
+  open,
+  onClose,
+  onCreate,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onCreate: () => void;
+}) {
   const { message } = App.useApp();
   const { t, lang } = useI18n();
   const resumes = useResumeStore((s) => s.resumes);
   const activeResumeId = useResumeStore((s) => s.activeResumeId);
   const setActiveResume = useResumeStore((s) => s.setActiveResume);
-  const createResume = useResumeStore((s) => s.createResume);
   const duplicateResume = useResumeStore((s) => s.duplicateResume);
   const deleteResume = useResumeStore((s) => s.deleteResume);
   const importResume = useResumeStore((s) => s.importResume);
@@ -48,10 +55,7 @@ export function DraftsModal({ open, onClose }: { open: boolean; onClose: () => v
         <Button
           type="dashed"
           icon={<PlusOutlined />}
-          onClick={() => {
-            createResume();
-            onClose();
-          }}
+          onClick={onCreate}
           style={{ flex: 1 }}
         >
           {t('drafts.newResume')}

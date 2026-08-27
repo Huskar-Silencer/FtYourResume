@@ -15,12 +15,13 @@ import { getDefaultSectionIcon } from '../types/resume';
 import { createBlankResume, createSampleResume } from '../config/initialResumeData';
 import { generateId } from '../utils/uuid';
 import { useLanguageStore } from './useLanguageStore';
+import type { Lang } from './useLanguageStore';
 
 interface ResumeStore {
   resumes: Record<string, ResumeData>;
   activeResumeId: string;
 
-  createResume: (templateId?: TemplateId) => string;
+  createResume: (templateId?: TemplateId, lang?: Lang) => string;
   duplicateResume: (id: string) => void;
   deleteResume: (id: string) => void;
   setActiveResume: (id: string) => void;
@@ -163,9 +164,9 @@ export const useResumeStore = create<ResumeStore>()(
       history: {},
       future: {},
 
-      createResume: (templateId = 'classic') => {
+      createResume: (templateId = 'classic', lang?: Lang) => {
         const id = generateId('resume-');
-        const resume = createSampleResume(id, useLanguageStore.getState().lang);
+        const resume = createSampleResume(id, lang ?? useLanguageStore.getState().lang);
         resume.globalSettings = { ...resume.globalSettings, template: templateId };
         set((s) => ({
           resumes: { ...s.resumes, [id]: resume },

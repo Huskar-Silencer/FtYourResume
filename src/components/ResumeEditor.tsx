@@ -11,6 +11,7 @@ import {
   MenuFoldOutlined,
   MenuUnfoldOutlined,
   MoonOutlined,
+  PlusOutlined,
   RedoOutlined,
   SettingOutlined,
   SunOutlined,
@@ -21,23 +22,28 @@ import { Group, Panel, Separator, usePanelRef } from 'react-resizable-panels';
 import { useActiveResume, useResumeStore } from '../store/useResumeStore';
 import { useThemeStore } from '../store/useThemeStore';
 import { useLanguageStore } from '../store/useLanguageStore';
+import type { Lang } from '../store/useLanguageStore';
 import { useI18n } from '../i18n';
 import { FONT_FAMILY_MAP, getDefaultSectionIcon } from '../types/resume';
+import type { TemplateId } from '../types/resume';
 import { exportResumeAsJson, exportResumeAsMarkdown } from '../utils/export';
 import { exportResumeToBrowserPrint } from '../utils/print';
 import { SectionMenu } from './editor/SectionMenu';
 import { SettingsPanel } from './editor/SettingsPanel';
 import { EditPanel } from './editor/EditPanel';
 import { DraftsModal } from './editor/DraftsModal';
+import { CreateResumeModal } from './editor/CreateResumeModal';
 import { ResumePreview } from './Preview/ResumePreview';
 
 function Header({
   onOpenDrafts,
+  onCreate,
   onToggleSidebar,
   onBackHome,
   sidebarCollapsed,
 }: {
   onOpenDrafts: () => void;
+  onCreate: () => void;
   onToggleSidebar: () => void;
   onBackHome: () => void;
   sidebarCollapsed: boolean;
@@ -133,6 +139,9 @@ function Header({
         variant="borderless"
         style={{ maxWidth: 280, fontWeight: 500 }}
       />
+      <Button type="primary" icon={<PlusOutlined />} onClick={onCreate}>
+        {t('drafts.newResume')}
+      </Button>
       <Button icon={<FolderOpenOutlined />} onClick={onOpenDrafts}>
         {t('header.drafts')}
         <Badge count={resumeCount} size="small" style={{ marginLeft: 6 }} color="#1677ff" />
@@ -243,10 +252,17 @@ function MiddlePanel() {
 
 export default function ResumeEditor({ onBackHome }: { onBackHome: () => void }) {
   const [draftsOpen, setDraftsOpen] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const leftPanelRef = usePanelRef();
   const editorPanelRef = usePanelRef();
+  const createResume = useResumeStore((s) => s.createResume);
   const { t } = useI18n();
+
+  const handleCreate = (templateId: TemplateId, lang: Lang) => {
+    createResume(templateId, lang);
+    setCreateOpen(false);
+  };
 
   const toggleSidebar = () => {
     const left = leftPanelRef.current;
@@ -288,6 +304,7 @@ export default function ResumeEditor({ onBackHome }: { onBackHome: () => void })
     <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
       <Header
         onOpenDrafts={() => setDraftsOpen(true)}
+        onCreate={() => setCreateOpen(true)}
         onToggleSidebar={toggleSidebar}
         onBackHome={onBackHome}
         sidebarCollapsed={sidebarCollapsed}
@@ -343,7 +360,16 @@ export default function ResumeEditor({ onBackHome }: { onBackHome: () => void })
         </Panel>
       </Group>
 
-      <DraftsModal open={draftsOpen} onClose={() => setDraftsOpen(false)} />
+      <DraftsModal
+        open={draftsOpen}
+        onClose={() => setDraftsOpen(false)}
+        onCreate={() => setCreateOpen(true)}
+      />
+      <CreateResumeModal
+        open={createOpen}
+        onClose={() => setCreateOpen(false)}
+        onCreate={handleCreate}
+      />
     </div>
   );
 }

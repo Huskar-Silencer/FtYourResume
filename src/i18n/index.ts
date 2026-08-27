@@ -1,4 +1,5 @@
 import { useLanguageStore } from '../store/useLanguageStore';
+import type { Lang } from '../store/useLanguageStore';
 
 type Dict = Record<string, unknown>;
 
@@ -193,6 +194,9 @@ const zh: Dict = {
     delete: '删除',
     copy: '复制',
     updatedAt: '更新于',
+    selectTemplate: '选择模板',
+    selectLanguage: '选择语言',
+    create: '创建',
   },
   preview: {
     pages: '共 {count} 页',
@@ -427,6 +431,9 @@ const en: Dict = {
     delete: 'Delete',
     copy: 'Copy',
     updatedAt: 'Updated',
+    selectTemplate: 'Choose template',
+    selectLanguage: 'Choose language',
+    create: 'Create',
   },
   preview: {
     pages: '{count} pages',
@@ -484,17 +491,29 @@ const getByPath = (dict: Dict, path: string): string | undefined => {
   return typeof current === 'string' ? current : undefined;
 };
 
+const translate = (
+  lang: Lang,
+  path: string,
+  vars?: Record<string, string | number>,
+): string => {
+  const raw = getByPath(messages[lang], path) ?? getByPath(messages.zh, path) ?? path;
+  if (!vars) return raw;
+  return Object.entries(vars).reduce(
+    (acc, [k, v]) => acc.replaceAll(`{${k}}`, String(v)),
+    raw,
+  );
+};
+
 export const useI18n = () => {
   const lang = useLanguageStore((s) => s.lang);
 
-  const t = (path: string, vars?: Record<string, string | number>): string => {
-    const raw = getByPath(messages[lang], path) ?? getByPath(messages.zh, path) ?? path;
-    if (!vars) return raw;
-    return Object.entries(vars).reduce(
-      (acc, [k, v]) => acc.replaceAll(`{${k}}`, String(v)),
-      raw,
-    );
-  };
+  const t = (path: string, vars?: Record<string, string | number>): string =>
+    translate(lang, path, vars);
 
-  return { t, lang };
+  const tFor =
+    (targetLang: Lang) =>
+    (path: string, vars?: Record<string, string | number>): string =>
+      translate(targetLang, path, vars);
+
+  return { t, lang, tFor };
 };
